@@ -1,0 +1,934 @@
+:root {
+  --bg-canvas: #f5f5fa;
+  --bg-surface-lowest: #ffffff;
+  --bg-surface-low: #ffffff;
+  --bg-surface: #efeef8;
+  --bg-surface-high: #e4e3f2;
+  --bg-surface-bright: #d8d6eb;
+  --border-subtle: rgba(18, 18, 30, 0.09);
+  --border-strong: rgba(18, 18, 30, 0.16);
+
+  --text-primary: #15162b;
+  --text-secondary: #4e4e6a;
+  --text-muted: #6c6c88;
+
+  --accent-primary: #4040a7;
+  --accent-primary-soft: rgba(64, 64, 167, 0.12);
+  --accent-primary-container: #4040a7;
+  --text-on-primary-container: #ffffff;
+
+  --accent-secondary: #5152b9;
+  --accent-tertiary: #0c8a56;
+  --accent-tertiary-container: rgba(12, 138, 86, 0.12);
+  --text-on-tertiary: #ffffff;
+
+  --accent-error: #c62828;
+  --accent-error-container: rgba(198, 40, 40, 0.12);
+
+  --shadow-card: 0 2px 10px -2px rgba(20, 20, 45, 0.06);
+  --shadow-sidebar: 0 12px 32px -4px rgba(20, 20, 45, 0.08);
+  --shadow-glow-primary: 0 0 24px -2px rgba(64, 64, 167, 0.2);
+  --shadow-glow-tertiary: 0 0 24px -4px rgba(12, 138, 86, 0.18);
+}
+
+html.dark {
+  --bg-canvas: #12121e;
+  --bg-surface-lowest: #0d0d19;
+  --bg-surface-low: #1a1a27;
+  --bg-surface: #1f1e2b;
+  --bg-surface-high: #292936;
+  --bg-surface-bright: #383846;
+  --border-subtle: rgba(227, 224, 242, 0.07);
+  --border-strong: rgba(227, 224, 242, 0.14);
+
+  --text-primary: #e3e0f2;
+  --text-secondary: #c7c5d4;
+  --text-muted: #918f9e;
+
+  --accent-primary: #c1c1ff;
+  --accent-primary-soft: rgba(64, 64, 167, 0.4);
+  --accent-primary-container: #4040a7;
+  --text-on-primary-container: #b9b9ff;
+
+  --accent-secondary: #c2c2f9;
+  --accent-tertiary: #2ee195;
+  --accent-tertiary-container: rgba(0, 90, 55, 0.38);
+  --text-on-tertiary: #003921;
+
+  --accent-error: #ffb4ab;
+  --accent-error-container: rgba(147, 0, 10, 0.42);
+
+  --shadow-card: 0 4px 16px -4px rgba(10, 10, 20, 0.45);
+  --shadow-sidebar: 0 12px 32px -4px rgba(10, 10, 20, 0.6);
+  --shadow-glow-primary: 0 0 24px -2px rgba(64, 64, 167, 0.35);
+  --shadow-glow-tertiary: 0 0 24px -4px rgba(46, 225, 149, 0.25);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-canvas) !important;
+  color: var(--text-primary) !important;
+  overscroll-behavior: none;
+}
+
+h1, h2, h3, h4, h5, .font-display {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layout Shell */
+.rf-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 260px;
+  z-index: 1030;
+  background-color: var(--bg-surface-low);
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sidebar);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem 0;
+  overflow-y: auto;
+}
+
+.rf-main-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 992px) {
+  .rf-main-shell {
+    padding-left: 260px;
+  }
+}
+
+.rf-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  z-index: 1020;
+  background-color: rgba(18, 18, 30, 0.86);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+html:not(.dark) .rf-header {
+  background-color: rgba(245, 245, 250, 0.88);
+}
+
+@media (min-width: 992px) {
+  .rf-header {
+    left: 260px;
+  }
+}
+
+.rf-content {
+  padding-top: 84px;
+  padding-bottom: 48px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Sidebar Nav Buttons */
+.rf-brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background-color: var(--accent-primary-container);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-glow-primary);
+  flex-shrink: 0;
+}
+
+.rf-nav-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.rf-nav-btn:hover {
+  background-color: var(--bg-surface-high);
+  color: var(--text-primary);
+  transform: translateX(2px);
+}
+
+.rf-nav-btn.active {
+  background-color: var(--accent-primary-container);
+  color: var(--text-on-primary-container);
+  font-weight: 600;
+  box-shadow: var(--shadow-glow-primary);
+}
+
+/* Surfaces & Cards */
+.rf-card {
+  background-color: var(--bg-surface-low);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.rf-card-hover:hover {
+  transform: translateY(-2px);
+}
+
+.rf-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.rf-kpi-highlight {
+  background-color: var(--bg-surface);
+  border: 1px solid rgba(46, 225, 149, 0.35);
+  box-shadow: var(--shadow-glow-tertiary);
+}
+
+.rf-kpi-danger {
+  background-color: var(--accent-error-container);
+  border: 1px solid rgba(255, 180, 171, 0.45);
+}
+
+/* Typography Helpers */
+.rf-label-xs {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.rf-text-primary { color: var(--text-primary) !important; }
+.rf-text-secondary { color: var(--text-secondary) !important; }
+.rf-text-muted { color: var(--text-muted) !important; }
+.rf-text-accent { color: var(--accent-primary) !important; }
+.rf-text-tertiary { color: var(--accent-tertiary) !important; }
+.rf-text-error { color: var(--accent-error) !important; }
+
+/* Buttons & Controls */
+.rf-btn-primary {
+  background-color: var(--accent-primary-container);
+  color: var(--text-on-primary-container);
+  border: none;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  box-shadow: var(--shadow-glow-primary);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.rf-btn-primary:hover {
+  opacity: 0.92;
+  color: var(--text-on-primary-container);
+  transform: translateY(-1px);
+}
+
+.rf-btn-tertiary {
+  background-color: var(--accent-tertiary);
+  color: var(--text-on-tertiary);
+  border: none;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 0.55rem 1rem;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.rf-btn-tertiary:hover {
+  opacity: 0.92;
+  color: var(--text-on-tertiary);
+}
+
+.rf-btn-surface {
+  background-color: var(--bg-surface-high);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 0.55rem 0.95rem;
+  transition: background-color 0.15s ease;
+}
+
+.rf-btn-surface:hover {
+  background-color: var(--bg-surface-bright);
+  color: var(--text-primary);
+}
+
+.rf-btn-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--bg-surface-low);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rf-btn-icon:hover {
+  background-color: var(--bg-surface-high);
+  color: var(--text-primary);
+}
+
+/* Segmented Tabs */
+.rf-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.rf-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rf-seg-btn:hover {
+  color: var(--text-primary);
+}
+
+.rf-seg-btn.active {
+  background-color: var(--accent-primary-container);
+  color: var(--text-on-primary-container);
+}
+
+/* Form Controls & Bootstrap Modal Dark/Light Sync */
+.rf-input,
+.form-control.rf-input,
+.form-select.rf-input {
+  background-color: var(--bg-surface-lowest) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.rf-input:focus,
+.form-control.rf-input:focus,
+.form-select.rf-input:focus {
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 0 0 2px rgba(193, 193, 255, 0.2) !important;
+}
+
+.rf-input::placeholder {
+  color: var(--text-muted) !important;
+}
+
+.modal-content.rf-modal {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+}
+
+.dropdown-menu.rf-dropdown {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.35);
+}
+
+.dropdown-item.rf-dropdown-item {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+.dropdown-item.rf-dropdown-item:hover {
+  background-color: var(--bg-surface-high);
+  color: var(--text-primary);
+}
+
+.offcanvas.rf-offcanvas {
+  background-color: var(--bg-surface-low);
+  color: var(--text-primary);
+  width: 268px !important;
+}
+
+/* Tables */
+.rf-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text-primary);
+}
+
+.rf-table thead tr {
+  background-color: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.rf-table th,
+.rf-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.rf-table tbody tr:hover {
+  background-color: rgba(193, 193, 255, 0.05);
+}
+
+/* Static Checklist & Tick Animation */
+.rf-static-item {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px;
+  transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.rf-static-item:hover {
+  border-color: var(--accent-primary);
+}
+
+.rf-static-item:active {
+  transform: scale(0.98);
+}
+
+.rf-static-item.done {
+  background-color: var(--accent-tertiary-container);
+  border-color: rgba(46, 225, 149, 0.45);
+}
+
+.rf-tick-box {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-surface-low);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rf-tick-box.checked {
+  background-color: var(--accent-tertiary);
+  border-color: var(--accent-tertiary);
+  color: var(--text-on-tertiary);
+  animation: rfCheckBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rf-success-banner {
+  background-color: var(--accent-tertiary);
+  color: var(--text-on-tertiary);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-glow-tertiary);
+  animation: rfSuccessPop 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Progress Bars */
+.rf-progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--bg-surface-high);
+  overflow: hidden;
+}
+
+.rf-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Calendar Cells */
+.rf-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rf-cal-cell {
+  min-height: 84px;
+  border-radius: 12px;
+  padding: 8px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.rf-cal-cell:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-primary);
+}
+
+.rf-cal-cell.selected {
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-glow-primary);
+}
+
+/* Keyframe Animations */
+@keyframes rfFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rfCheckBounce {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes rfSuccessPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.rf-animate-in {
+  animation: rfFadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rf-stagger-1 { animation-delay: 0.03s; }
+.rf-stagger-2 { animation-delay: 0.06s; }
+.rf-stagger-3 { animation-delay: 0.09s; }
+.rf-stagger-4 { animation-delay: 0.12s; }
+.rf-stagger-5 { animation-delay: 0.15s; }
+.rf-stagger-6 { animation-delay: 0.18s; }
+
+/* Donut Hover */
+.rf-donut-seg {
+  cursor: pointer;
+  transition: stroke-width 0.18s ease, opacity 0.18s ease;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+html:not(.dark) .btn-close-white {
+  filter: none;
+}
+
+@keyframes rfSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.rf-spin {
+  display: inline-block;
+  animation: rfSpin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Responsive layer
+   ========================================================================== */
+
+/* Header: progressively reveal secondary actions as width allows */
+.rf-hdr-wide,
+.rf-hdr-medium {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .rf-hdr-medium {
+    display: flex;
+  }
+}
+
+@media (min-width: 1280px) {
+  .rf-hdr-wide {
+    display: flex;
+  }
+}
+
+.rf-hdr-month-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 575.98px) {
+  .rf-header {
+    gap: 0.4rem !important;
+  }
+
+  .rf-header .rf-btn-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .rf-header .rf-btn-surface,
+  .rf-header .rf-btn-primary {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+
+  .rf-hdr-add-label {
+    display: none;
+  }
+
+  .rf-hdr-month-label {
+    max-width: 92px;
+  }
+
+  #hdr-month-btn > i {
+    display: none;
+  }
+
+  #hdr-notif-menu {
+    width: min(310px, calc(100vw - 1.5rem)) !important;
+  }
+}
+
+/* Utility used throughout the markup (not provided by Bootstrap) */
+.min-w-0 {
+  min-width: 0 !important;
+}
+
+/* Never let media or SVG push the page wider than the viewport */
+img,
+svg,
+canvas {
+  max-width: 100%;
+}
+
+/* Very small phones (<= 360px): squeeze the header a little more */
+@media (max-width: 374.98px) {
+  .rf-header .rf-btn-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .rf-hdr-month-label {
+    max-width: 70px;
+  }
+
+  .rf-header .rf-btn-primary {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+
+/* Tables: stack rows into compact cards.
+   - generic tables: below 768px
+   - transaction tables (narrow columns / many fields): below 1200px */
+@media (max-width: 767.98px) {
+  .rf-table-stack:not(.rf-table-tx),
+  .rf-table-stack:not(.rf-table-tx) tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .rf-table-stack:not(.rf-table-tx) thead {
+    display: none;
+  }
+
+  .rf-table-stack:not(.rf-table-tx) tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 6px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .rf-table-stack:not(.rf-table-tx) tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    text-align: left !important;
+  }
+
+  .rf-table-stack:not(.rf-table-tx) tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .rf-table-stack:not(.rf-table-tx) tbody td:not(:first-child) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rf-table-stack:not(.rf-table-tx) tbody td:not(:first-child)::before {
+    content: attr(data-label);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-right: 12px;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .rf-table-tx,
+  .rf-table-tx tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .rf-table-tx thead {
+    display: none;
+  }
+
+  .rf-table-tx tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 6px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .rf-table-tx tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    text-align: left !important;
+  }
+
+  .rf-table-tx tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .rf-table-tx tbody td:not(:first-child) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rf-table-tx tbody td:not(:first-child)::before {
+    content: attr(data-label);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-right: 12px;
+  }
+
+  /* Transaction tables: merchant + amount share the first line */
+  .rf-table-tx tbody td:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .rf-table-tx tbody td[data-label="Amount"] {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .rf-table-tx tbody td[data-label="Amount"]::before,
+  .rf-table-tx tbody td[data-label="Actions"]::before {
+    display: none;
+  }
+
+  .rf-table-tx tbody td[data-label="Actions"] {
+    justify-content: flex-end;
+  }
+}
+
+/* Keep very long merchant names from stretching table rows */
+.rf-table td:first-child .text-truncate {
+  max-width: 240px;
+}
+
+/* Tablet: keep wide tables inside their container and scrollable */
+.table-responsive {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .rf-table th,
+  .rf-table td {
+    padding: 10px 10px;
+  }
+}
+
+/* Header month label gets more room on regular phones */
+@media (min-width: 375px) and (max-width: 575.98px) {
+  .rf-hdr-month-label {
+    max-width: calc(100vw - 255px);
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .rf-table-tx td:first-child .text-truncate {
+    max-width: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .rf-table-stack td:first-child .text-truncate {
+    max-width: none;
+  }
+}
+
+/* Segmented controls and dropdowns on very small screens */
+.rf-segmented {
+  max-width: 100%;
+}
+
+.rf-seg-btn {
+  min-width: 0;
+}
+
+@media (max-width: 374.98px) {
+  .rf-segmented .rf-seg-btn {
+    white-space: normal;
+    text-align: center;
+    padding: 5px 6px;
+    line-height: 1.25;
+  }
+}
+
+/* ==========================================================================
+   Login gate (blurred modal)
+   ========================================================================== */
+body.rf-locked {
+  overflow: hidden;
+}
+
+.rf-login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(10, 10, 20, 0.45);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  overflow-y: auto;
+}
+
+html:not(.dark) .rf-login-overlay {
+  background-color: rgba(245, 245, 250, 0.5);
+}
+
+.rf-login-overlay.d-none {
+  display: none !important;
+}
+
+.rf-login-card {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  padding: 1.5rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sidebar);
+}
+
+.rf-login-card .input-group-text.rf-input,
+.rf-login-eye {
+  color: var(--text-muted);
+}
+
+.rf-login-card input[readonly] {
+  opacity: 0.85;
+  cursor: not-allowed;
+}
+
+.rf-login-error {
+  margin-bottom: 1rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-error);
+  background-color: var(--accent-error-container);
+  border-radius: 10px;
+}
+
+@media (max-width: 575.98px) {
+  .rf-login-card {
+    padding: 1.25rem;
+  }
+}
+
+.rf-spin { display: inline-block; animation: rf-spin-anim 0.8s linear infinite; }
+@keyframes rf-spin-anim { to { transform: rotate(360deg); } }

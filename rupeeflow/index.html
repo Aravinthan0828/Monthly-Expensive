@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RupeeFlow — Personal Finance & Cashflow Dashboard</title>
+    <meta name="description" content="Personal finance and monthly cashflow treasury dashboard for tracking INR salary, static commitments, daily expenses, borrow & lend, and Google Sheets sync." />
+    <meta property="og:title" content="RupeeFlow — Personal Finance & Cashflow Dashboard" />
+    <meta property="og:description" content="Personal finance and monthly cashflow treasury dashboard for tracking INR salary, static commitments, daily expenses, borrow & lend, and Google Sheets sync." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#12121e" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="RupeeFlow" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Vendor styles -->
+    <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css" />
+
+    <!-- App styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body class="rf-locked">
+    <!-- Desktop Fixed Sidebar -->
+    <aside class="rf-sidebar d-none d-lg-flex" id="rf-sidebar-desktop" aria-label="Primary Sidebar"></aside>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start rf-offcanvas" tabindex="-1" id="rf-mobile-offcanvas" aria-labelledby="rfMobileMenuLabel">
+      <div class="offcanvas-body p-0 d-flex flex-column justify-content-between" id="rf-sidebar-mobile"></div>
+    </div>
+
+    <!-- Main Shell -->
+    <div class="rf-main-shell">
+      <!-- Top Fixed Header -->
+      <header class="rf-header px-2 px-sm-4 d-flex align-items-center justify-content-between gap-2 gap-sm-3">
+        <!-- Left Cluster -->
+        <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
+          <button type="button" class="rf-btn-icon d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#rf-mobile-offcanvas" aria-label="Open navigation menu">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+
+          <!-- Month Selector Dropdown -->
+          <div class="dropdown">
+            <button type="button" id="hdr-month-btn" class="rf-btn-surface d-flex align-items-center gap-2 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-calendar3 rf-text-muted"></i>
+              <span id="hdr-month-label" class="rf-hdr-month-label">November 2026</span>
+            </button>
+            <ul class="dropdown-menu rf-dropdown p-2" id="hdr-month-menu" style="min-width: 230px;"></ul>
+          </div>
+
+          <!-- Monthly Salary Quick Button -->
+          <button type="button" id="hdr-salary-btn" class="rf-btn-surface rf-hdr-wide align-items-center gap-2" title="Click to update or add monthly salary">
+            <span class="rf-label-xs">Monthly Salary:</span>
+            <span class="fw-bold font-mono-tabular rf-text-tertiary" id="hdr-salary-val">₹33,900</span>
+          </button>
+        </div>
+
+        <!-- Right Cluster -->
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <button type="button" id="hdr-mobile-app-btn" class="rf-btn-surface rf-hdr-wide align-items-center gap-2" title="Install Mobile App or get Android APK">
+            <i class="bi bi-phone rf-text-accent"></i>
+            <span>Mobile App / APK</span>
+          </button>
+
+          <button type="button" id="hdr-sheets-btn" class="rf-btn-surface rf-hdr-medium align-items-center gap-2" title="Connect Google Sheet via Apps Script (Code.gs)">
+            <i class="bi bi-table"></i>
+            <span id="hdr-sheets-label">Google Sheet</span>
+          </button>
+
+          <button type="button" id="hdr-add-expense-btn" class="rf-btn-primary d-flex align-items-center gap-1">
+            <i class="bi bi-plus-lg"></i>
+            <span class="rf-hdr-add-label">Add Expense</span>
+          </button>
+
+          <!-- Notifications Dropdown -->
+          <div class="dropdown">
+            <button type="button" id="hdr-notif-btn" class="rf-btn-icon position-relative" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifications and Alerts">
+              <i class="bi bi-bell" id="hdr-notif-icon"></i>
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="hdr-notif-badge" style="font-size: 10px;">0</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end rf-dropdown p-3" id="hdr-notif-menu" style="width: 310px;"></div>
+          </div>
+
+          <!-- Reload from Google Sheet -->
+          <button type="button" id="hdr-reload-btn" class="rf-btn-icon" aria-label="Reload latest data from Google Sheet" title="Reload latest data from Google Sheet">
+            <i class="bi bi-arrow-clockwise" id="hdr-reload-icon"></i>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button type="button" id="hdr-theme-btn" class="rf-btn-icon" aria-label="Toggle dark/light theme">
+            <i class="bi bi-sun" id="hdr-theme-icon"></i>
+          </button>
+
+          <!-- Profile / Controls Dropdown -->
+          <div class="dropdown">
+            <button type="button" class="rf-btn-icon border-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account and Ledger Controls" style="background-color: var(--accent-primary); color: var(--bg-canvas);">
+              <i class="bi bi-person-fill fs-5"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end rf-dropdown p-2" style="width: 245px;">
+              <li class="px-2 py-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                <div class="fw-bold small rf-text-primary">RupeeFlow Treasury</div>
+                <div class="rf-text-muted" style="font-size: 11px;" id="hdr-profile-cycle">Cycle Active</div>
+              </li>
+              <li class="mt-1">
+                <button type="button" class="dropdown-item rf-dropdown-item d-flex align-items-center gap-2 py-2" id="menu-mobile-app">
+                  <i class="bi bi-phone"></i><span>Install Mobile App / APK</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="dropdown-item rf-dropdown-item d-flex align-items-center gap-2 py-2" id="menu-sheets-sync">
+                  <i class="bi bi-table"></i><span>Google Sheet Sync (Code.gs)</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="dropdown-item rf-dropdown-item d-flex align-items-center gap-2 py-2" id="menu-export-csv">
+                  <i class="bi bi-download"></i><span>Export Current Month CSV</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="dropdown-item rf-dropdown-item rf-text-error d-flex align-items-center gap-2 py-2" id="menu-reset-all">
+                  <i class="bi bi-arrow-counterclockwise"></i><span>Clear All Entries</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Content -->
+      <main class="rf-content px-3 px-sm-4 flex-grow-1" id="rf-main"></main>
+    </div>
+
+    <!-- Modal 1: Add / Edit Expense -->
+    <div class="modal fade" id="expenseModal" tabindex="-1" aria-labelledby="expenseModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rf-modal p-2">
+          <div class="modal-header border-0 pb-1">
+            <h5 class="modal-title font-display fw-bold d-flex align-items-center gap-2" id="expenseModalTitle">
+              <i class="bi bi-plus-circle rf-text-accent"></i>
+              <span id="exp-modal-heading">Log Today’s Expense</span>
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="expense-form">
+            <div class="modal-body pt-3">
+              <input type="hidden" id="exp-editing-id" value="" />
+              <div class="row g-3">
+                <div class="col-12 col-sm-6">
+                  <label class="rf-label-xs mb-1 d-block" for="exp-amount">Amount Spent (INR)</label>
+                  <div class="input-group">
+                    <span class="input-group-text rf-input fw-bold">₹</span>
+                    <input type="number" step="any" min="1" required id="exp-amount" class="form-control rf-input font-mono-tabular" placeholder="e.g. 50" />
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label class="rf-label-xs mb-1 d-block" for="exp-category">Category Bucket</label>
+                  <select id="exp-category" class="form-select rf-input">
+                    <option value="Food & Fridge">Food &amp; Fridge</option>
+                    <option value="Travel">Travel / Transit</option>
+                    <option value="Home">Home Allocation</option>
+                    <option value="House Rent">House Rent</option>
+                    <option value="HDFC Loan">HDFC Loan EMI</option>
+                    <option value="Canara Loan">Canara Bank Loan</option>
+                    <option value="SBI Loan">SBI Loan EMI</option>
+                    <option value="Mutual Fund">Mutual Fund SIP</option>
+                    <option value="Sabarimala">Sabarimala Savings</option>
+                    <option value="Miscellaneous">Miscellaneous</option>
+                  </select>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label class="rf-label-xs mb-1 d-block" for="exp-date">Posting Date (This Month)</label>
+                  <input type="date" required id="exp-date" class="form-control rf-input font-mono-tabular" />
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label class="rf-label-xs mb-1 d-block" for="exp-method">Payment Channel</label>
+                  <select id="exp-method" class="form-select rf-input">
+                    <option value="UPI (GPay / PhonePe)">UPI (GPay / PhonePe)</option>
+                    <option value="Bank Auto-Debit">Bank Auto-Debit</option>
+                    <option value="Net Banking / NEFT">Net Banking / NEFT</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Cash Reserve">Cash Reserve</option>
+                  </select>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label class="rf-label-xs mb-1 d-block" for="exp-title">Item / Merchant</label>
+                  <input type="text" id="exp-title" class="form-control rf-input" placeholder="e.g. Lunch / Milk / Metro" />
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label class="rf-label-xs mb-1 d-block" for="exp-type">Type &amp; Notes</label>
+                  <div class="d-flex gap-2">
+                    <select id="exp-type" class="form-select rf-input" style="max-width: 120px;">
+                      <option value="debit">Spent (-)</option>
+                      <option value="credit">Refund (+)</option>
+                    </select>
+                    <input type="text" id="exp-subtitle" class="form-control rf-input" placeholder="Optional note" />
+                  </div>
+                </div>
+              </div>
+
+              <div id="exp-live-preview" class="rf-surface p-3 mt-3 d-none d-flex flex-wrap align-items-center justify-content-between gap-2 small"></div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+              <button type="button" class="rf-btn-surface" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="rf-btn-tertiary d-flex align-items-center gap-1" id="exp-submit-btn">
+                <i class="bi bi-check2-circle"></i>
+                <span id="exp-submit-label">Update Today’s Spend</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 2: Monthly Salary Setup -->
+    <div class="modal fade" id="salaryModal" tabindex="-1" aria-labelledby="salaryModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rf-modal p-2">
+          <div class="modal-header border-0 pb-1">
+            <h5 class="modal-title font-display fw-bold d-flex align-items-center gap-2" id="salaryModalTitle">
+              <i class="bi bi-bank rf-text-tertiary"></i>
+              <span>Monthly Salary Setup</span>
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="salary-form">
+            <div class="modal-body pt-3 space-y-3">
+              <div class="rf-segmented w-100 mb-3">
+                <button type="button" class="rf-seg-btn flex-grow-1 active" data-sal-mode="current" id="sal-tab-current">Update Current Month</button>
+                <button type="button" class="rf-seg-btn flex-grow-1" data-sal-mode="new" id="sal-tab-new">+ Add Month Salary</button>
+              </div>
+              <div class="mb-3 d-none" id="sal-month-wrap">
+                <label class="rf-label-xs mb-1 d-block" for="sal-month-input">Select Month (Starting From This Month)</label>
+                <input type="month" id="sal-month-input" class="form-control rf-input font-mono-tabular" />
+              </div>
+              <div>
+                <label class="rf-label-xs mb-1 d-block" for="sal-amount-input">Monthly Salary Amount (INR)</label>
+                <div class="input-group">
+                  <span class="input-group-text rf-input fw-bold">₹</span>
+                  <input type="number" min="0" step="any" required id="sal-amount-input" class="form-control rf-input font-mono-tabular fw-bold" placeholder="33900" />
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer border-0">
+              <button type="button" class="rf-btn-surface" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="rf-btn-tertiary" id="sal-submit-btn">Save Salary</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 3: Google Sheets Apps Script Sync (Code.gs) -->
+    <div class="modal fade" id="sheetsModal" tabindex="-1" aria-labelledby="sheetsModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content rf-modal p-2">
+          <div class="modal-header border-0 pb-1">
+            <div>
+              <h5 class="modal-title font-display fw-bold d-flex align-items-center gap-2" id="sheetsModalTitle">
+                <i class="bi bi-table rf-text-tertiary"></i>
+                <span>Google Sheets Apps Script Sync (Code.gs)</span>
+              </h5>
+              <div class="small rf-text-muted">Store &amp; sync all months, salary, static ticks, borrow/lend, and expenses in your Google Sheet</div>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body pt-3">
+            <form id="sheets-connect-form" class="rf-surface p-3 mb-4">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <label class="small fw-bold" for="sheets-url-input">Apps Script Web App URL</label>
+                <span class="small fw-semibold rf-text-tertiary" id="sheets-status-text"></span>
+              </div>
+              <div class="d-flex flex-column flex-sm-row gap-2 mb-2">
+                <input type="url" required id="sheets-url-input" class="form-control rf-input font-mono-tabular" placeholder="https://script.google.com/macros/s/.../exec" />
+                <button type="submit" class="rf-btn-primary text-nowrap" id="sheets-connect-btn">Save &amp; Test</button>
+              </div>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
+                <label class="small rf-text-secondary d-flex align-items-center gap-2" style="cursor: pointer;">
+                  <input type="checkbox" id="sheets-autosync-chk" checked />
+                  <span>Auto-sync whenever I update values</span>
+                </label>
+                <div class="d-none d-flex align-items-center gap-2" id="sheets-action-btns">
+                  <button type="button" class="rf-btn-surface py-1 px-2 small" id="sheets-pull-btn">Load from Sheet</button>
+                  <button type="button" class="rf-btn-tertiary py-1 px-2 small" id="sheets-push-btn">Push All to Sheet</button>
+                  <button type="button" class="btn btn-sm text-danger" id="sheets-disconnect-btn" title="Disconnect"><i class="bi bi-x-circle"></i></button>
+                </div>
+              </div>
+              <div class="alert alert-danger mt-2 mb-0 py-2 small d-none" id="sheets-error-box"></div>
+            </form>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <div class="rf-label-xs">Setup Steps &amp; Code.gs</div>
+              <div class="d-flex gap-2">
+                <button type="button" class="rf-btn-surface py-1 px-3 small" id="sheets-download-code-btn"><i class="bi bi-download me-1"></i>Download Code.gs</button>
+                <button type="button" class="rf-btn-primary py-1 px-3 small" id="sheets-copy-code-btn"><i class="bi bi-clipboard me-1"></i>Copy Code.gs</button>
+              </div>
+            </div>
+            <ol class="small rf-text-secondary ps-3 mb-3">
+              <li>Open Google Sheets and create a spreadsheet.</li>
+              <li>Click <strong>Extensions &rarr; Apps Script</strong>, replace code with <strong>Code.gs</strong> below.</li>
+              <li>Click <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <strong>Me</strong>, Access: <strong>Anyone</strong>).</li>
+              <li>Paste the Web App URL above and click <strong>Save &amp; Test</strong>.</li>
+            </ol>
+            <pre class="p-3 rounded-3 small font-mono-tabular rf-text-secondary overflow-auto" id="sheets-code-preview" style="background-color: var(--bg-surface-lowest); border: 1px solid var(--border-subtle); max-height: 220px;"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 4: Mobile App / APK Install -->
+    <div class="modal fade" id="mobileAppModal" tabindex="-1" aria-labelledby="mobileAppModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rf-modal p-2">
+          <div class="modal-header border-0 pb-1">
+            <div>
+              <h5 class="modal-title font-display fw-bold d-flex align-items-center gap-2" id="mobileAppModalTitle">
+                <i class="bi bi-phone rf-text-accent"></i>
+                <span>Mobile App &amp; Android APK</span>
+              </h5>
+              <div class="small rf-text-muted">Install RupeeFlow on Android/iOS or generate a standalone APK</div>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body pt-3">
+            <div class="rf-surface p-3 mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-bold">1. Instant Mobile App Install (PWA)</span>
+                <span class="small fw-semibold rf-text-tertiary">Offline Ready</span>
+              </div>
+              <div id="pwa-install-area" class="small rf-text-secondary"></div>
+            </div>
+
+            <div class="rf-surface p-3">
+              <span class="small fw-bold d-block mb-1">2. Generate Signed Android .APK File</span>
+              <p class="small rf-text-muted mb-2">Package this live app into an installable <strong>.apk</strong> using Microsoft PWABuilder:</p>
+              <div class="input-group input-group-sm mb-2">
+                <input type="text" readonly id="pwa-share-url" class="form-control rf-input font-mono-tabular" />
+                <button type="button" class="rf-btn-surface px-3" id="pwa-copy-url-btn">Copy URL</button>
+              </div>
+              <ol class="small rf-text-secondary ps-3 mb-0">
+                <li>Copy the app URL above.</li>
+                <li>Open <a href="https://www.pwabuilder.com/" target="_blank" rel="noreferrer" class="rf-text-accent">pwabuilder.com</a> and paste the URL.</li>
+                <li>Choose <strong>Package for Stores &rarr; Android &rarr; Download APK</strong>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Gate (blurred modal shown every time the app is opened) -->
+    <div id="rf-login-overlay" class="rf-login-overlay" role="dialog" aria-modal="true" aria-labelledby="rf-login-title">
+      <div class="rf-login-card">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="rf-brand-icon"><i class="bi bi-wallet2 fs-5"></i></div>
+          <div class="min-w-0">
+            <h2 class="h5 font-display fw-bold mb-0" id="rf-login-title">RupeeFlow</h2>
+            <div class="rf-text-muted small">Sign in to open your treasury</div>
+          </div>
+        </div>
+
+        <form id="rf-login-form" autocomplete="off" novalidate>
+          <label class="rf-label-xs d-block mb-1" for="rf-login-user">Username</label>
+          <div class="input-group mb-3">
+            <span class="input-group-text rf-input"><i class="bi bi-person-fill"></i></span>
+            <input type="text" id="rf-login-user" class="form-control rf-input" value="Aravinthan S" readonly />
+          </div>
+
+          <label class="rf-label-xs d-block mb-1" for="rf-login-pass">Password</label>
+          <div class="input-group mb-3">
+            <span class="input-group-text rf-input"><i class="bi bi-lock-fill"></i></span>
+            <input type="password" id="rf-login-pass" class="form-control rf-input" placeholder="Enter password" autocomplete="current-password" required />
+            <button type="button" class="btn rf-input rf-login-eye" id="rf-login-eye" aria-label="Show password"><i class="bi bi-eye"></i></button>
+          </div>
+
+          <div id="rf-login-error" class="rf-login-error d-none" role="alert"></div>
+
+          <button type="submit" id="rf-login-submit" class="rf-btn-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+            <span class="spinner-border spinner-border-sm d-none" id="rf-login-spinner" aria-hidden="true"></span>
+            <span id="rf-login-submit-label">Unlock</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Offline Indicator -->
+    <div id="rf-offline-banner" class="position-fixed bottom-0 start-0 m-3 px-3 py-2 rounded-3 small fw-semibold rf-text-error d-none" style="z-index: 1080; background: var(--bg-surface); border: 1px solid var(--accent-error);">
+      Offline Mode — Changes saved locally
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+      <div id="rf-toast" class="toast align-items-center border-0" role="status" aria-live="polite" aria-atomic="true" style="background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--accent-tertiary) !important; border-radius: 12px;">
+        <div class="d-flex">
+          <div class="toast-body small fw-semibold" id="rf-toast-body">Saved</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vendor scripts -->
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+
+    <!-- App scripts (order matters) -->
+    <script src="js/config.js"></script>
+    <script src="js/apps-script-code.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/sheets-notifications.js"></script>
+    <script src="js/views.js"></script>
+    <script src="js/login.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
