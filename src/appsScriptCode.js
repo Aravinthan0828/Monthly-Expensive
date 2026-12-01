@@ -1,5 +1,3 @@
-import fs from 'fs';
-
 export const CODE_GS_SOURCE = `/**
  * RupeeFlow — Google Sheets Sync Backend (Google Apps Script)
  *
