@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f5f5fa;
+  --bg-surface-lowest: #ffffff;
+  --bg-surface-low: #ffffff;
+  --bg-surface: #efeef8;
+  --bg-surface-high: #e4e3f2;
+  --bg-surface-bright: #d8d6eb;
+  --border-subtle: rgba(18, 18, 30, 0.08);
+  --border-strong: rgba(18, 18, 30, 0.14);
+
+  --text-primary: #15162b;
+  --text-secondary: #4e4e6a;
+  --text-muted: #6c6c88;
+
+  --accent-primary: #4040a7;
+  --accent-primary-soft: rgba(64, 64, 167, 0.12);
+  --accent-primary-container: #4040a7;
+  --text-on-primary-container: #ffffff;
+
+  --accent-secondary: #5152b9;
+  --accent-secondary-container: #e1dfff;
+  --text-on-secondary-container: #2b2c59;
+
+  --accent-tertiary: #0c8a56;
+  --accent-tertiary-bright: #0f9d63;
+  --accent-tertiary-container: rgba(12, 138, 86, 0.12);
+  --text-on-tertiary: #ffffff;
+
+  --accent-error: #c62828;
+  --accent-error-container: rgba(198, 40, 40, 0.12);
+
+  --shadow-card: 0 2px 10px -2px rgba(20, 20, 45, 0.06);
+  --shadow-sidebar: 0 12px 32px -4px rgba(20, 20, 45, 0.08);
+  --shadow-glow-primary: 0 0 24px -2px rgba(64, 64, 167, 0.2);
+  --shadow-glow-tertiary: 0 0 24px -4px rgba(12, 138, 86, 0.18);
+}
+
+.dark {
+  --bg-canvas: #12121e;
+  --bg-surface-lowest: #0d0d19;
+  --bg-surface-low: #1a1a27;
+  --bg-surface: #1f1e2b;
+  --bg-surface-high: #292936;
+  --bg-surface-bright: #383846;
+  --border-subtle: rgba(227, 224, 242, 0.06);
+  --border-strong: rgba(227, 224, 242, 0.12);
+
+  --text-primary: #e3e0f2;
+  --text-secondary: #c7c5d4;
+  --text-muted: #918f9e;
+
+  --accent-primary: #c1c1ff;
+  --accent-primary-soft: rgba(64, 64, 167, 0.4);
+  --accent-primary-container: #4040a7;
+  --text-on-primary-container: #b9b9ff;
+
+  --accent-secondary: #c2c2f9;
+  --accent-secondary-container: #414271;
+  --text-on-secondary-container: #b0b0e6;
+
+  --accent-tertiary: #2ee195;
+  --accent-tertiary-bright: #57feaf;
+  --accent-tertiary-container: rgba(0, 90, 55, 0.35);
+  --text-on-tertiary: #003921;
+
+  --accent-error: #ffb4ab;
+  --accent-error-container: rgba(147, 0, 10, 0.4);
+
+  --shadow-card: 0 4px 16px -4px rgba(10, 10, 20, 0.45);
+  --shadow-sidebar: 0 12px 32px -4px rgba(10, 10, 20, 0.6);
+  --shadow-glow-primary: 0 0 24px -2px rgba(64, 64, 167, 0.35);
+  --shadow-glow-tertiary: 0 0 24px -4px rgba(46, 225, 149, 0.25);
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overscroll-behavior: none;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
