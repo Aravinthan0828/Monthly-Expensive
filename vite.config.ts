@@ -1,3 +1,4 @@
+
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
@@ -5,47 +6,68 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const base = '/Monthly-Expensive/';
+
 export default defineConfig(() => {
   return {
+    base,
+
     plugins: [
       react(),
       tailwindcss(),
+
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+
+        includeAssets: [
+          'icon.svg',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+        ],
+
         manifest: {
-          id: '/',
+          id: base,
           name: 'RupeeFlow — Personal Finance',
           short_name: 'RupeeFlow',
-          description: 'Personal finance treasury dashboard for INR salary, static commitments, daily expenses, borrow & lend, and Google Sheets sync.',
+          description:
+            'Personal finance treasury dashboard for INR salary, static commitments, daily expenses, borrow & lend, and Google Sheets sync.',
+
           theme_color: '#12121e',
           background_color: '#12121e',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+
+          start_url: base,
+          scope: base,
+
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: `${base}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: `${base}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: `${base}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
             },
           ],
         },
+
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globPatterns: [
+            '**/*.{js,css,html,ico,png,svg,woff,woff2}',
+          ],
+
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -77,38 +99,53 @@ export default defineConfig(() => {
             },
           ],
         },
+
         devOptions: {
           enabled: true,
           type: 'module',
         },
       }),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+
+      // Copy src/assets into dist
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
+
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
+
           const distDir = path.resolve(__dirname, 'dist');
           const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
+          const distAssets = path.resolve(
+            distDir,
+            'src/assets'
+          );
+
+          if (
+            fs.existsSync(distDir) &&
+            fs.existsSync(srcAssets)
+          ) {
+            fs.cpSync(srcAssets, distAssets, {
+              recursive: true,
+              force: true,
+            });
           }
         },
       },
     ],
+
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
     },
+
     server: {
       hmr: process.env.DISABLE_HMR !== 'true',
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      watch:
+        process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };
 });
